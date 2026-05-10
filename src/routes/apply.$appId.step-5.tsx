@@ -99,7 +99,6 @@ function Step5() {
     setBusy(true);
     setErrs({});
     try {
-      const { data: s } = await supabase.auth.getSession();
       const testUser = getTestSessionUser();
       if (testUser) {
         const phone = `+880${form.phone.replace(/\D/g, "")}`;
@@ -124,6 +123,7 @@ function Step5() {
         return;
       }
 
+      const { data: s } = await supabase.auth.getSession();
       if (!s.session) { nav({ to: "/signin" }); return; }
       const userId = s.session.user.id;
 
