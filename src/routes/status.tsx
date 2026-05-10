@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { BottomNav } from "./home";
+import { getTestSessionUser, listTestApplications } from "@/lib/test-session";
 import { ChevronRight, FileSearch, ArrowRight } from "lucide-react";
 import { STATUS_BADGE, statusLabel } from "@/lib/status";
 
@@ -28,6 +29,12 @@ function StatusListPage() {
 
   useEffect(() => {
     (async () => {
+      if (getTestSessionUser()) {
+        setApps(listTestApplications() as App[]);
+        setLoading(false);
+        return;
+      }
+
       const { data: s } = await supabase.auth.getSession();
       if (!s.session) { nav({ to: "/signin" }); return; }
       const { data } = await supabase
