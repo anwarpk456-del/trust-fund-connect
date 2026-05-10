@@ -9,12 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SigninRouteImport } from './routes/signin'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApplyNewRouteImport } from './routes/apply.new'
+import { Route as ApplyAppIdStep3RouteImport } from './routes/apply.$appId.step-3'
+import { Route as ApplyAppIdStep2RouteImport } from './routes/apply.$appId.step-2'
 
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -23,6 +40,11 @@ const SignupRoute = SignupRouteImport.update({
 const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -35,52 +57,151 @@ const HomeRoute = HomeRouteImport.update({
   path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplyNewRoute = ApplyNewRouteImport.update({
+  id: '/apply/new',
+  path: '/apply/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplyAppIdStep3Route = ApplyAppIdStep3RouteImport.update({
+  id: '/apply/$appId/step-3',
+  path: '/apply/$appId/step-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplyAppIdStep2Route = ApplyAppIdStep2RouteImport.update({
+  id: '/apply/$appId/step-2',
+  path: '/apply/$appId/step-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/applications': typeof ApplicationsRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
+  '/profile': typeof ProfileRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/status': typeof StatusRoute
+  '/support': typeof SupportRoute
+  '/apply/new': typeof ApplyNewRoute
+  '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
+  '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/applications': typeof ApplicationsRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
+  '/profile': typeof ProfileRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/status': typeof StatusRoute
+  '/support': typeof SupportRoute
+  '/apply/new': typeof ApplyNewRoute
+  '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
+  '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/applications': typeof ApplicationsRoute
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
+  '/profile': typeof ProfileRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/status': typeof StatusRoute
+  '/support': typeof SupportRoute
+  '/apply/new': typeof ApplyNewRoute
+  '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
+  '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/onboarding' | '/signin' | '/signup'
+  fullPaths:
+    | '/'
+    | '/applications'
+    | '/home'
+    | '/onboarding'
+    | '/profile'
+    | '/signin'
+    | '/signup'
+    | '/status'
+    | '/support'
+    | '/apply/new'
+    | '/apply/$appId/step-2'
+    | '/apply/$appId/step-3'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/onboarding' | '/signin' | '/signup'
-  id: '__root__' | '/' | '/home' | '/onboarding' | '/signin' | '/signup'
+  to:
+    | '/'
+    | '/applications'
+    | '/home'
+    | '/onboarding'
+    | '/profile'
+    | '/signin'
+    | '/signup'
+    | '/status'
+    | '/support'
+    | '/apply/new'
+    | '/apply/$appId/step-2'
+    | '/apply/$appId/step-3'
+  id:
+    | '__root__'
+    | '/'
+    | '/applications'
+    | '/home'
+    | '/onboarding'
+    | '/profile'
+    | '/signin'
+    | '/signup'
+    | '/status'
+    | '/support'
+    | '/apply/new'
+    | '/apply/$appId/step-2'
+    | '/apply/$appId/step-3'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApplicationsRoute: typeof ApplicationsRoute
   HomeRoute: typeof HomeRoute
   OnboardingRoute: typeof OnboardingRoute
+  ProfileRoute: typeof ProfileRoute
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
+  StatusRoute: typeof StatusRoute
+  SupportRoute: typeof SupportRoute
+  ApplyNewRoute: typeof ApplyNewRoute
+  ApplyAppIdStep2Route: typeof ApplyAppIdStep2Route
+  ApplyAppIdStep3Route: typeof ApplyAppIdStep3Route
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -93,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/signin'
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -109,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -116,16 +251,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apply/new': {
+      id: '/apply/new'
+      path: '/apply/new'
+      fullPath: '/apply/new'
+      preLoaderRoute: typeof ApplyNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apply/$appId/step-3': {
+      id: '/apply/$appId/step-3'
+      path: '/apply/$appId/step-3'
+      fullPath: '/apply/$appId/step-3'
+      preLoaderRoute: typeof ApplyAppIdStep3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apply/$appId/step-2': {
+      id: '/apply/$appId/step-2'
+      path: '/apply/$appId/step-2'
+      fullPath: '/apply/$appId/step-2'
+      preLoaderRoute: typeof ApplyAppIdStep2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApplicationsRoute: ApplicationsRoute,
   HomeRoute: HomeRoute,
   OnboardingRoute: OnboardingRoute,
+  ProfileRoute: ProfileRoute,
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
+  StatusRoute: StatusRoute,
+  SupportRoute: SupportRoute,
+  ApplyNewRoute: ApplyNewRoute,
+  ApplyAppIdStep2Route: ApplyAppIdStep2Route,
+  ApplyAppIdStep3Route: ApplyAppIdStep3Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
