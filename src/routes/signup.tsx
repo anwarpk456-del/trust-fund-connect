@@ -5,7 +5,6 @@ import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { useLang } from "@/lib/i18n";
 import { LangToggle } from "@/components/LangToggle";
-import { GoogleIcon } from "@/components/GoogleIcon";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -105,13 +104,6 @@ function SignUpPage() {
     } else {
       setInfo(t("checkEmail"));
     }
-  }
-
-  async function onGoogle() {
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/home` },
-    });
   }
 
   return (
@@ -220,17 +212,6 @@ function SignUpPage() {
             {t("haveAccount")}
           </Link>
         </p>
-
-        <Divider label={t("or")} />
-
-        <button
-          type="button"
-          onClick={onGoogle}
-          className="w-full h-12 rounded-2xl border border-input bg-background hover:bg-muted transition-colors inline-flex items-center justify-center gap-3 text-sm font-semibold text-foreground"
-        >
-          <GoogleIcon />
-          {t("continueGoogle")}
-        </button>
       </div>
     </main>
   );
