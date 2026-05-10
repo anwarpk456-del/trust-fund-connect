@@ -4,8 +4,8 @@ import { supabase } from "@/lib/supabase";
 import { BottomNav } from "./home";
 import { LangToggle } from "@/components/LangToggle";
 import {
-  User as UserIcon, Mail, Phone, FileText, Headphones, Shield,
-  ChevronRight, LogOut, Bell, Lock,
+  Info as InfoIcon, FileText, Headphones, Shield, FileCheck2, Clock,
+  ChevronRight, LogOut, Pencil, X,
 } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
@@ -17,6 +17,7 @@ function ProfilePage() {
   const nav = useNavigate();
   const [user, setUser] = useState<{ name: string; email: string; phone: string } | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -35,89 +36,128 @@ function ProfilePage() {
   const initials = (user?.name || "U")
     .split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
+  async function doSignOut() {
+    setSigningOut(true);
+    await supabase.auth.signOut();
+    nav({ to: "/signin" });
+  }
+
   return (
     <main className="min-h-screen bg-background pb-24">
-      <header className="px-5 pt-6 pb-10 text-primary-foreground rounded-b-3xl"
+      <header className="px-5 pt-6 pb-12 text-primary-foreground rounded-b-3xl"
         style={{ background: "var(--brand-gradient)" }}>
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold">Profile</h1>
           <LangToggle />
         </div>
-        <div className="mt-5 flex items-center gap-4">
-          <div className="h-16 w-16 rounded-full bg-white/15 grid place-items-center text-xl font-bold border border-white/20">
+        <div className="mt-6 flex flex-col items-center text-center">
+          <div
+            className="h-24 w-24 rounded-full grid place-items-center text-3xl font-bold text-white shadow-xl ring-4 ring-white/20"
+            style={{ background: "hsl(var(--primary, 222 80% 25%))" }}
+          >
             {initials}
           </div>
-          <div className="min-w-0">
-            <div className="text-base font-semibold truncate">{user?.name || "—"}</div>
-            <div className="text-xs opacity-80 truncate">{user?.email}</div>
-          </div>
+          <div className="mt-3 text-lg font-bold">{user?.name || "—"}</div>
+          <div className="text-xs opacity-80 mt-0.5">{user?.phone || user?.email || "—"}</div>
+          {user?.phone && user?.email && (
+            <div className="text-[11px] opacity-70">{user.email}</div>
+          )}
+          <button className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold backdrop-blur transition">
+            <Pencil className="h-3.5 w-3.5" />
+            Edit Profile
+          </button>
         </div>
       </header>
 
-      <section className="px-5 -mt-5">
-        <div className="rounded-2xl bg-card border border-border divide-y divide-border">
-          <Info icon={<Mail className="h-4 w-4" />} label="Email" value={user?.email || "—"} />
-          <Info icon={<Phone className="h-4 w-4" />} label="Phone" value={user?.phone || "—"} />
-        </div>
-      </section>
-
-      <section className="px-5 mt-6">
-        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Account</h2>
-        <div className="rounded-2xl bg-card border border-border divide-y divide-border">
+      <section className="px-5 -mt-6">
+        <div className="rounded-2xl bg-card border border-border divide-y divide-border shadow-sm">
           <Row icon={<FileText className="h-4 w-4" />} label="My Applications" to="/applications" />
-          <Row icon={<Bell className="h-4 w-4" />} label="Notifications" />
-          <Row icon={<Lock className="h-4 w-4" />} label="Change Password" />
-          <Row icon={<Shield className="h-4 w-4" />} label="Privacy & Security" />
-        </div>
-      </section>
-
-      <section className="px-5 mt-6">
-        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Support</h2>
-        <div className="rounded-2xl bg-card border border-border divide-y divide-border">
+          <Row icon={<Clock className="h-4 w-4" />} label="Application Status" to="/status" />
           <Row icon={<Headphones className="h-4 w-4" />} label="Contact Support" to="/support" />
-          <Row icon={<UserIcon className="h-4 w-4" />} label="About Trust Fund i-Bank" />
+          <Row icon={<InfoIcon className="h-4 w-4" />} label="About Trust Fund i-Bank" />
+          <Row icon={<Shield className="h-4 w-4" />} label="Privacy Policy" />
+          <Row icon={<FileCheck2 className="h-4 w-4" />} label="Terms & Conditions" />
+          <button
+            onClick={() => setConfirmOut(true)}
+            className="w-full text-left flex items-center gap-3 px-4 py-3.5 hover:bg-destructive/5 transition"
+          >
+            <span className="h-8 w-8 grid place-items-center rounded-full bg-destructive/10 text-destructive">
+              <LogOut className="h-4 w-4" />
+            </span>
+            <span className="text-sm font-semibold text-destructive flex-1">Log Out</span>
+          </button>
         </div>
+        <p className="text-center text-[10px] text-muted-foreground mt-5">
+          Trust Fund i-Bank · v1.0.0
+        </p>
       </section>
 
-      <div className="px-5 mt-8">
-        <button
-          onClick={async () => {
-            setSigningOut(true);
-            await supabase.auth.signOut();
-            nav({ to: "/signin" });
-          }}
-          disabled={signingOut}
-          className="w-full h-12 rounded-2xl border border-destructive/30 text-destructive font-semibold flex items-center justify-center gap-2 disabled:opacity-50">
-          <LogOut className="h-4 w-4" />
-          {signingOut ? "Signing out…" : "Sign Out"}
-        </button>
-        <p className="text-center text-[10px] text-muted-foreground mt-4">Trust Fund i-Bank · v1.0.0</p>
-      </div>
+      {confirmOut && (
+        <LogoutDialog
+          onCancel={() => setConfirmOut(false)}
+          onConfirm={doSignOut}
+          busy={signingOut}
+        />
+      )}
 
       <BottomNav active="profile" />
     </main>
   );
 }
 
-function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-center gap-3 px-4 py-3.5">
-      <span className="h-8 w-8 grid place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-        <div className="text-sm font-medium text-foreground truncate">{value}</div>
-      </div>
-    </div>
-  );
-}
-
 function Row({ icon, label, to }: { icon: React.ReactNode; label: string; to?: string }) {
   const inner = (
-    <div className="flex items-center gap-3 px-4 py-3.5">
+    <div className="flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40 transition">
       <span className="h-8 w-8 grid place-items-center rounded-full bg-primary/10 text-primary">{icon}</span>
       <span className="text-sm font-medium text-foreground flex-1">{label}</span>
       <ChevronRight className="h-4 w-4 text-muted-foreground" />
     </div>
   );
   return to ? <Link to={to}>{inner}</Link> : <button className="w-full text-left">{inner}</button>;
+}
+
+function LogoutDialog({
+  onCancel, onConfirm, busy,
+}: { onCancel: () => void; onConfirm: () => void; busy: boolean }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm grid place-items-center px-6"
+      onClick={onCancel}
+    >
+      <div
+        className="w-full max-w-sm rounded-3xl bg-card border border-border p-6 shadow-2xl animate-in fade-in zoom-in-95"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-full bg-destructive/10 text-destructive grid place-items-center shrink-0">
+            <LogOut className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <h3 className="text-base font-bold text-foreground">Log out?</h3>
+            <p className="text-xs text-muted-foreground mt-1">
+              You will need to sign in again to access your applications.
+            </p>
+          </div>
+          <button onClick={onCancel} className="h-8 w-8 grid place-items-center rounded-full hover:bg-muted -mt-1 -mr-1">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-5 flex gap-2">
+          <button
+            onClick={onCancel}
+            className="flex-1 h-11 rounded-2xl border border-input font-semibold text-sm"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={busy}
+            className="flex-1 h-11 rounded-2xl bg-destructive text-destructive-foreground font-semibold text-sm disabled:opacity-70"
+          >
+            {busy ? "Logging out…" : "Log Out"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
