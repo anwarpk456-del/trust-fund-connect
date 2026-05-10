@@ -25,7 +25,6 @@ function SignUpPage() {
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPwd, setShowPwd] = useState(false);
@@ -40,7 +39,6 @@ function SignUpPage() {
       phone: z
         .string()
         .regex(/^\d{10}$/, t("invalidPhone")),
-      email: z.string().trim().email(t("invalidEmail")).max(255),
       password: z.string().min(6, t("passwordMin")).max(72),
       confirm: z.string(),
     })
@@ -53,7 +51,7 @@ function SignUpPage() {
     e.preventDefault();
     setErrors({});
     setInfo(null);
-    const parsed = schema.safeParse({ fullName, phone, email, password, confirm });
+    const parsed = schema.safeParse({ fullName, phone, password, confirm });
     if (!parsed.success) {
       const fieldErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -67,10 +65,9 @@ function SignUpPage() {
     setSubmitting(true);
     const fullPhone = `+880${phone}`;
     const { data, error } = await supabase.auth.signUp({
-      email: parsed.data.email,
+      phone: fullPhone,
       password: parsed.data.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/home`,
         data: {
           full_name: parsed.data.fullName,
           phone: fullPhone,
@@ -92,7 +89,6 @@ function SignUpPage() {
           id: data.user.id,
           full_name: parsed.data.fullName,
           phone: fullPhone,
-          email: parsed.data.email,
         })
         .then(() => undefined);
     }
@@ -157,15 +153,6 @@ function SignUpPage() {
               <p className="mt-1 text-xs text-destructive">{errors.phone}</p>
             )}
           </div>
-
-          <Field
-            label={t("email")}
-            type="email"
-            value={email}
-            onChange={setEmail}
-            error={errors.email}
-            autoComplete="email"
-          />
 
           <PasswordField
             label={t("password")}
