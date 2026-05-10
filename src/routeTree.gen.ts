@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -22,6 +23,11 @@ import { Route as ApplyAppIdStep4RouteImport } from './routes/apply.$appId.step-
 import { Route as ApplyAppIdStep3RouteImport } from './routes/apply.$appId.step-3'
 import { Route as ApplyAppIdStep2RouteImport } from './routes/apply.$appId.step-2'
 
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/status': typeof StatusRoute
   '/apply/new': typeof ApplyNewRoute
   '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
   '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/status': typeof StatusRoute
   '/apply/new': typeof ApplyNewRoute
   '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
   '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/status': typeof StatusRoute
   '/apply/new': typeof ApplyNewRoute
   '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
   '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/signin'
     | '/signup'
+    | '/status'
     | '/apply/new'
     | '/apply/$appId/step-2'
     | '/apply/$appId/step-3'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/signin'
     | '/signup'
+    | '/status'
     | '/apply/new'
     | '/apply/$appId/step-2'
     | '/apply/$appId/step-3'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/signin'
     | '/signup'
+    | '/status'
     | '/apply/new'
     | '/apply/$appId/step-2'
     | '/apply/$appId/step-3'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
+  StatusRoute: typeof StatusRoute
   ApplyNewRoute: typeof ApplyNewRoute
   ApplyAppIdStep2Route: typeof ApplyAppIdStep2Route
   ApplyAppIdStep3Route: typeof ApplyAppIdStep3Route
@@ -188,6 +201,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
+  StatusRoute: StatusRoute,
   ApplyNewRoute: ApplyNewRoute,
   ApplyAppIdStep2Route: ApplyAppIdStep2Route,
   ApplyAppIdStep3Route: ApplyAppIdStep3Route,
