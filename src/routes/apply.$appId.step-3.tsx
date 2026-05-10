@@ -66,8 +66,7 @@ function Step3() {
     });
     if (error) { setBusy(false); setErrs({ form: error.message }); return; }
     await supabase.from("loan_applications").update({ current_step: 4 }).eq("id", appId);
-    // Step 4 not built yet — go back to home for now
-    nav({ to: "/home" });
+    nav({ to: "/apply/$appId/step-4", params: { appId } });
   }
 
   return (
