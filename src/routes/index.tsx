@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useLang } from "@/lib/i18n";
+import { LangToggle } from "@/components/LangToggle";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const navigate = useNavigate();
+  const { t } = useLang();
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -31,6 +34,9 @@ function Index() {
       className="min-h-screen w-full flex flex-col items-center justify-center px-6 text-primary-foreground"
       style={{ background: "var(--brand-gradient)" }}
     >
+      <div className="absolute top-5 right-5 text-white">
+        <LangToggle />
+      </div>
       <div className="flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-700">
         {/* Logo */}
         <div className="relative">
@@ -46,17 +52,15 @@ function Index() {
         </div>
 
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight">Trust Fund i-Bank</h1>
-          <p className="mt-2 text-sm text-white/80">
-            Your Trusted Financial Partner
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight">{t("brand")}</h1>
+          <p className="mt-2 text-sm text-white/80">{t("tagline")}</p>
         </div>
       </div>
 
       {/* Loader */}
       <div className="absolute bottom-16 flex flex-col items-center gap-3">
         <div className="h-10 w-10 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-        <p className="text-xs text-white/70">Loading…</p>
+        <p className="text-xs text-white/70">{t("loading")}</p>
       </div>
     </main>
   );
