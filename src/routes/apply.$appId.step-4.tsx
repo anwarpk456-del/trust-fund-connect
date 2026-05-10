@@ -69,9 +69,9 @@ function Step4() {
       updateTestApplication(appId, {
         current_step: 5,
         documents: {
-          nid_front: true,
-          nid_back: true,
-          photo: true,
+          nid_front: "saved",
+          nid_back: "saved",
+          photo: "saved",
         },
       });
       nav({ to: "/apply/$appId/step-5", params: { appId } });
