@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { getTestApplication } from "@/lib/test-session";
 import {
   ArrowLeft, CheckCircle2, Circle, Clock, XCircle, FileText, Upload,
   User, Briefcase, Users, Phone, MapPin, Calendar, AlertTriangle, Sparkles,
@@ -31,6 +32,24 @@ function AppDetailPage() {
 
   useEffect(() => {
     (async () => {
+      const testApp = getTestApplication(appId);
+      if (testApp) {
+        setLoan(testApp);
+        setPersonal(testApp.personal || null);
+        setEmp(testApp.employment || null);
+        setNominee(testApp.nominee || null);
+        setDocs(
+          Object.keys(testApp.documents || {}).map((key) => ({
+            id: key,
+            doc_type: key,
+            file_path: "",
+            file_name: key,
+          })),
+        );
+        setLoading(false);
+        return;
+      }
+
       const { data: s } = await supabase.auth.getSession();
       if (!s.session) { nav({ to: "/signin" }); return; }
 

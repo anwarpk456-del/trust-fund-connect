@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { StepHeader, FormField, StepFooter, inputCls, textareaCls } from "@/components/StepHeader";
+import { createTestApplication, getTestSessionUser } from "@/lib/test-session";
 
 export const Route = createFileRoute("/apply/new")({
   head: () => ({ meta: [{ title: "Apply — Personal Info" }] }),
@@ -51,6 +52,13 @@ function Step1() {
       return;
     }
     setBusy(true);
+    const testUser = getTestSessionUser();
+    if (testUser) {
+      const app = createTestApplication({ ...parsed.data, user_id: testUser.id });
+      nav({ to: "/apply/$appId/step-2", params: { appId: app.id } });
+      return;
+    }
+
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) { nav({ to: "/signin" }); return; }
     const userId = s.session.user.id;

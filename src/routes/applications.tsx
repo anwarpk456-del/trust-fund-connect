@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { BottomNav } from "./home";
+import { getTestSessionUser, listTestApplications } from "@/lib/test-session";
 import { FileText } from "lucide-react";
 
 export const Route = createFileRoute("/applications")({
@@ -20,6 +21,11 @@ const statusColor: Record<string, string> = {
 function AppsPage() {
   const [apps, setApps] = useState<any[]>([]);
   useEffect(() => {
+    if (getTestSessionUser()) {
+      setApps(listTestApplications());
+      return;
+    }
+
     supabase.from("loan_applications").select("*").order("created_at", { ascending: false })
       .then(({ data }) => setApps(data || []));
   }, []);

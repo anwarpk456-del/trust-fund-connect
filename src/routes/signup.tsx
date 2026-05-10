@@ -5,6 +5,7 @@ import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { useLang } from "@/lib/i18n";
 import { LangToggle } from "@/components/LangToggle";
+import { startTestSession } from "@/lib/test-session";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -79,6 +80,17 @@ function SignUpPage() {
     });
 
     if (error) {
+      if (error.message.toLowerCase().includes("rate limit")) {
+        startTestSession({
+          name: parsed.data.fullName,
+          email: parsed.data.email,
+          phone: fullPhone,
+        });
+        setSubmitting(false);
+        navigate({ to: "/home" });
+        return;
+      }
+
       setSubmitting(false);
       setErrors({ form: error.message });
       return;

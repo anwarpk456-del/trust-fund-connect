@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { StepHeader, FormField, StepFooter, inputCls, textareaCls } from "@/components/StepHeader";
+import { getTestSessionUser, updateTestApplication } from "@/lib/test-session";
 import { Briefcase, Store, Laptop, Building2, Coffee, MoreHorizontal } from "lucide-react";
 
 export const Route = createFileRoute("/apply/$appId/step-3")({
@@ -52,6 +53,28 @@ function Step3() {
     if (Object.keys(e).length) return;
 
     setBusy(true);
+    const testUser = getTestSessionUser();
+    if (testUser) {
+      updateTestApplication(appId, {
+        current_step: 4,
+        employment: {
+          application_id: appId,
+          user_id: testUser.id,
+          occupation_type: occ,
+          employer_name: employer,
+          job_title: occ === "Freelancer" ? null : jobTitle,
+          years_at_job: years,
+          monthly_income: num(income),
+          other_income: hasOther ? num(otherIncome) : 0,
+          monthly_expenses: num(expenses),
+          existing_loan_emi: hasLoan ? num(loanEmi) : 0,
+          office_address: officeAddr,
+        },
+      });
+      nav({ to: "/apply/$appId/step-4", params: { appId } });
+      return;
+    }
+
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) { nav({ to: "/signin" }); return; }
     const { error } = await supabase.from("employment_info").insert({

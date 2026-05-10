@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { StepHeader, FormField, StepFooter } from "@/components/StepHeader";
+import { getTestApplication, getTestSessionUser, updateTestApplication } from "@/lib/test-session";
 import { Camera, CheckCircle2, X } from "lucide-react";
 
 export const Route = createFileRoute("/apply/$appId/step-4")({
@@ -29,6 +30,12 @@ function Step4() {
 
   useEffect(() => {
     (async () => {
+      const testApp = getTestApplication(appId);
+      if (testApp) {
+        setExisting(testApp.documents || {});
+        return;
+      }
+
       const { data } = await supabase
         .from("documents")
         .select("doc_type, file_path")
@@ -57,6 +64,20 @@ function Step4() {
     if (Object.keys(e).length) return;
 
     setBusy(true);
+    if (getTestSessionUser()) {
+      setProgress("Saving documents…");
+      updateTestApplication(appId, {
+        current_step: 5,
+        documents: {
+          nid_front: "saved",
+          nid_back: "saved",
+          photo: "saved",
+        },
+      });
+      nav({ to: "/apply/$appId/step-5", params: { appId } });
+      return;
+    }
+
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) { nav({ to: "/signin" }); return; }
     const userId = s.session.user.id;

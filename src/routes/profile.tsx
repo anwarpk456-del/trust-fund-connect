@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { BottomNav } from "./home";
 import { LangToggle } from "@/components/LangToggle";
+import { clearTestSession, getTestSessionUser } from "@/lib/test-session";
 import {
   Info as InfoIcon, FileText, Headphones, Shield, FileCheck2, Clock,
   ChevronRight, LogOut, Pencil, X,
@@ -21,6 +22,12 @@ function ProfilePage() {
 
   useEffect(() => {
     (async () => {
+      const testUser = getTestSessionUser();
+      if (testUser) {
+        setUser({ name: testUser.name, email: testUser.email, phone: testUser.phone });
+        return;
+      }
+
       const { data } = await supabase.auth.getUser();
       const u = data.user;
       if (!u) { nav({ to: "/signin" }); return; }
@@ -38,6 +45,7 @@ function ProfilePage() {
 
   async function doSignOut() {
     setSigningOut(true);
+    clearTestSession();
     await supabase.auth.signOut();
     nav({ to: "/signin" });
   }
