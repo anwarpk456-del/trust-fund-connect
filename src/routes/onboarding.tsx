@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Smartphone, ShieldCheck, Clock, ArrowRight } from "lucide-react";
+import { useLang } from "@/lib/i18n";
+import { LangToggle } from "@/components/LangToggle";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
@@ -18,51 +20,40 @@ export const Route = createFileRoute("/onboarding")({
 
 type Slide = {
   Icon: typeof Smartphone;
-  title: string;
-  description: string;
+  titleKey: "ob1Title" | "ob2Title" | "ob3Title";
+  descKey: "ob1Desc" | "ob2Desc" | "ob3Desc";
 };
 
 const slides: Slide[] = [
-  {
-    Icon: Smartphone,
-    title: "Apply From Home",
-    description: "Apply for loans anytime, anywhere",
-  },
-  {
-    Icon: ShieldCheck,
-    title: "Safe & Secure",
-    description: "Your data is fully encrypted",
-  },
-  {
-    Icon: Clock,
-    title: "Quick Approval",
-    description: "Get approval within 24-48 hours",
-  },
+  { Icon: Smartphone, titleKey: "ob1Title", descKey: "ob1Desc" },
+  { Icon: ShieldCheck, titleKey: "ob2Title", descKey: "ob2Desc" },
+  { Icon: Clock, titleKey: "ob3Title", descKey: "ob3Desc" },
 ];
 
 function OnboardingPage() {
   const [index, setIndex] = useState(0);
   const navigate = useNavigate();
+  const { t } = useLang();
   const isLast = index === slides.length - 1;
   const slide = slides[index];
   const { Icon } = slide;
 
-  const finish = () => navigate({ to: "/" }); // placeholder until auth screens exist
+  const finish = () => navigate({ to: "/signup" });
   const next = () => (isLast ? finish() : setIndex((i) => i + 1));
 
   return (
     <main className="min-h-screen w-full bg-background flex flex-col">
       {/* Top bar */}
       <header className="flex items-center justify-between px-6 pt-6">
-        <span className="text-xs font-semibold tracking-widest text-primary/70">
-          TRUST FUND
-        </span>
+        <div className="text-primary">
+          <LangToggle />
+        </div>
         {!isLast ? (
           <button
             onClick={finish}
             className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
           >
-            Skip
+            {t("skip")}
           </button>
         ) : (
           <span className="text-sm" />
@@ -81,9 +72,9 @@ function OnboardingPage() {
           <Icon className="h-16 w-16 text-white" strokeWidth={1.75} />
         </div>
 
-        <h2 className="text-2xl font-bold text-primary">{slide.title}</h2>
+        <h2 className="text-2xl font-bold text-primary">{t(slide.titleKey)}</h2>
         <p className="mt-3 text-base text-muted-foreground max-w-xs leading-relaxed">
-          {slide.description}
+          {t(slide.descKey)}
         </p>
       </section>
 
@@ -109,7 +100,7 @@ function OnboardingPage() {
             className="w-full h-14 rounded-2xl text-base font-semibold text-primary-foreground shadow-lg active:scale-[0.99] transition-transform"
             style={{ background: "var(--brand-gradient)" }}
           >
-            Get Started
+            {t("getStarted")}
           </button>
         ) : (
           <div className="flex items-center justify-between">
@@ -118,13 +109,13 @@ function OnboardingPage() {
               disabled={index === 0}
               className="text-sm font-medium text-muted-foreground disabled:opacity-0 transition-opacity"
             >
-              Back
+              {t("back")}
             </button>
             <button
               onClick={next}
               className="inline-flex items-center gap-2 h-12 px-6 rounded-2xl bg-primary text-primary-foreground font-semibold shadow-md active:scale-[0.99] transition-transform"
             >
-              Next
+              {t("next")}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
