@@ -80,7 +80,14 @@ function SignUpPage() {
     });
 
     if (error) {
-      if (error.message.toLowerCase().includes("rate limit")) {
+      const msg = error.message.toLowerCase();
+      const code = (error as { code?: string }).code;
+      if (
+        msg.includes("rate limit") ||
+        msg.includes("email signups are disabled") ||
+        msg.includes("email provider") ||
+        code === "email_provider_disabled"
+      ) {
         startTestSession({
           name: parsed.data.fullName,
           email: parsed.data.email,
