@@ -1,157 +1,263 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { StepHeader, StepFooter } from "@/components/StepHeader";
-import { CheckCircle2, FileText, Pencil } from "lucide-react";
+import { StepHeader, FormField, StepFooter, inputCls, textareaCls } from "@/components/StepHeader";
+import { CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/apply/$appId/step-5")({
-  head: () => ({ meta: [{ title: "Apply — Review & Submit" }] }),
+  head: () => ({ meta: [{ title: "Apply — Nominee" }] }),
   component: Step5,
 });
 
-function Row({ label, value }: { label: string; value: any }) {
-  return (
-    <div className="flex justify-between gap-3 py-1.5 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium text-right break-words">{value ?? "—"}</span>
-    </div>
-  );
-}
+const RELATIONS = ["Father", "Mother", "Spouse", "Son", "Daughter", "Brother", "Sister", "Other"];
 
-function Section({ title, editTo, editParams, children }: any) {
-  return (
-    <section className="rounded-2xl border border-border bg-card p-4">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-bold text-primary">{title}</h3>
-        {editTo && (
-          <Link to={editTo} params={editParams} className="flex items-center gap-1 text-xs text-accent font-semibold">
-            <Pencil className="h-3 w-3" /> Edit
-          </Link>
-        )}
-      </div>
-      <div className="divide-y divide-border/60">{children}</div>
-    </section>
-  );
+type Form = {
+  full_name: string;
+  relationship: string;
+  date_of_birth: string;
+  nid_number: string;
+  phone: string;
+  address: string;
+};
+
+const empty: Form = {
+  full_name: "",
+  relationship: "",
+  date_of_birth: "",
+  nid_number: "",
+  phone: "",
+  address: "",
+};
+
+function genAppNumber() {
+  const year = new Date().getFullYear();
+  const rand = Math.floor(100000 + Math.random() * 900000);
+  return `TFB-${year}-${rand}`;
 }
 
 function Step5() {
   const { appId } = Route.useParams();
   const nav = useNavigate();
-  const [app, setApp] = useState<any>(null);
-  const [pi, setPi] = useState<any>(null);
-  const [emp, setEmp] = useState<any>(null);
-  const [docs, setDocs] = useState<any[]>([]);
-  const [agree, setAgree] = useState(false);
+  const [form, setForm] = useState<Form>(empty);
+  const [errs, setErrs] = useState<Partial<Record<keyof Form | "form", string>>>({});
   const [busy, setBusy] = useState(false);
-  const [submitted, setSubmitted] = useState<{ no: string } | null>(null);
-  const [err, setErr] = useState("");
+  const [done, setDone] = useState<{ no: string } | null>(null);
 
   useEffect(() => {
     (async () => {
-      const [a, p, e, d] = await Promise.all([
-        supabase.from("loan_applications").select("*").eq("id", appId).single(),
-        supabase.from("personal_info").select("*").eq("application_id", appId).maybeSingle(),
-        supabase.from("employment_info").select("*").eq("application_id", appId).maybeSingle(),
-        supabase.from("documents").select("doc_type, file_name").eq("application_id", appId),
-      ]);
-      setApp(a.data); setPi(p.data); setEmp(e.data); setDocs(d.data || []);
+      const { data } = await supabase
+        .from("nominees")
+        .select("*")
+        .eq("application_id", appId)
+        .maybeSingle();
+      if (data) {
+        setForm({
+          full_name: data.full_name ?? "",
+          relationship: data.relationship ?? "",
+          date_of_birth: data.date_of_birth ?? "",
+          nid_number: data.nid_number ?? "",
+          phone: (data.phone ?? "").replace(/^\+880/, ""),
+          address: data.address ?? "",
+        });
+      }
     })();
   }, [appId]);
 
-  async function submit() {
-    if (!agree) { setErr("Please accept the terms"); return; }
-    setBusy(true); setErr("");
-    const { data, error } = await supabase.from("loan_applications").update({
-      status: "submitted", current_step: 5, submitted_at: new Date().toISOString(),
-    }).eq("id", appId).select("application_number").single();
-    setBusy(false);
-    if (error) { setErr(error.message); return; }
-    setSubmitted({ no: data?.application_number || appId.slice(0, 8).toUpperCase() });
+  function set<K extends keyof Form>(k: K, v: Form[K]) {
+    setForm((f) => ({ ...f, [k]: v }));
   }
 
-  if (submitted) {
+  function validate() {
+    const e: typeof errs = {};
+    if (!form.full_name.trim()) e.full_name = "Required";
+    if (!form.relationship) e.relationship = "Select relationship";
+    if (!form.date_of_birth) e.date_of_birth = "Required";
+    if (!/^\d{10,17}$/.test(form.nid_number.replace(/\D/g, ""))) e.nid_number = "Invalid NID";
+    if (!/^\d{10}$/.test(form.phone.replace(/\D/g, ""))) e.phone = "10 digits after +880";
+    if (!form.address.trim()) e.address = "Required";
+    setErrs(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function submit() {
+    if (!validate()) return;
+    setBusy(true);
+    setErrs({});
+    try {
+      const { data: s } = await supabase.auth.getSession();
+      if (!s.session) { nav({ to: "/signin" }); return; }
+      const userId = s.session.user.id;
+
+      const phone = `+880${form.phone.replace(/\D/g, "")}`;
+
+      const { error: nErr } = await supabase.from("nominees").upsert({
+        application_id: appId,
+        user_id: userId,
+        full_name: form.full_name.trim(),
+        relationship: form.relationship,
+        date_of_birth: form.date_of_birth,
+        nid_number: form.nid_number.trim(),
+        phone,
+        address: form.address.trim(),
+      }, { onConflict: "application_id" });
+      if (nErr) throw nErr;
+
+      const { data: existing } = await supabase
+        .from("loan_applications")
+        .select("application_number")
+        .eq("id", appId)
+        .single();
+
+      const appNo = existing?.application_number || genAppNumber();
+
+      const { error: uErr } = await supabase
+        .from("loan_applications")
+        .update({
+          status: "submitted",
+          current_step: 5,
+          application_number: appNo,
+          submitted_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", appId);
+      if (uErr) throw uErr;
+
+      setDone({ no: appNo });
+    } catch (err: any) {
+      setErrs({ form: err.message || "Submission failed" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) {
     return (
       <main className="min-h-screen bg-background flex flex-col items-center justify-center px-6 text-center">
-        <div className="h-20 w-20 grid place-items-center rounded-full bg-emerald-100 text-emerald-600 mb-5">
-          <CheckCircle2 className="h-10 w-10" />
+        <div className="relative">
+          <div className="absolute inset-0 rounded-full bg-emerald-400/30 animate-ping" />
+          <div className="relative h-24 w-24 grid place-items-center rounded-full bg-emerald-100 text-emerald-600">
+            <CheckCircle2 className="h-12 w-12" />
+          </div>
         </div>
-        <h1 className="text-2xl font-bold text-primary">Application Submitted!</h1>
-        <p className="text-sm text-muted-foreground mt-2">Your loan application has been received.</p>
-        <div className="mt-5 rounded-2xl bg-primary/5 border border-primary/15 px-6 py-4">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Application No.</div>
-          <div className="text-lg font-bold text-primary mt-0.5">{submitted.no}</div>
-        </div>
-        <p className="text-xs text-muted-foreground mt-5 max-w-xs">
-          We'll review your application and contact you within 24-48 hours.
+        <h1 className="mt-6 text-2xl font-bold text-primary">Application Submitted!</h1>
+        <p className="text-sm text-muted-foreground mt-2 max-w-xs">
+          We will review and contact you within 2-3 business days.
         </p>
-        <div className="mt-6 flex gap-2 w-full max-w-sm">
-          <button onClick={() => nav({ to: "/applications" })}
-            className="flex-1 h-12 rounded-2xl border border-input font-semibold text-sm">View Applications</button>
-          <button onClick={() => nav({ to: "/home" })}
-            className="flex-1 h-12 rounded-2xl text-primary-foreground font-semibold text-sm shadow-lg"
-            style={{ background: "var(--brand-gradient)" }}>Go to Home</button>
+        <div className="mt-5 rounded-2xl bg-primary/5 border border-primary/15 px-6 py-4">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Your Application Number</div>
+          <div className="text-lg font-bold text-primary mt-1">{done.no}</div>
+        </div>
+        <div className="mt-6 flex flex-col gap-2 w-full max-w-sm">
+          <button
+            onClick={() => nav({ to: "/status" })}
+            className="h-12 rounded-2xl text-primary-foreground font-semibold text-sm shadow-lg"
+            style={{ background: "var(--brand-gradient)" }}
+          >
+            Track My Application
+          </button>
+          <button
+            onClick={() => nav({ to: "/home" })}
+            className="h-12 rounded-2xl border border-input font-semibold text-sm"
+          >
+            Go to Home
+          </button>
         </div>
       </main>
     );
   }
 
-  if (!app) return <main className="min-h-screen grid place-items-center text-sm text-muted-foreground">Loading…</main>;
-
-  const months = app.repayment_months || 0;
-  const amount = Number(app.loan_amount || 0);
-  const r = 0.09 / 12;
-  const monthly = amount && months ? Math.round((amount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1)) : 0;
-
   return (
     <main className="min-h-screen bg-background flex flex-col">
-      <StepHeader step={5} total={5} title="Review & Submit" backTo="/apply/$appId/step-4" backParams={{ appId }} />
-      <div className="flex-1 px-5 py-5 space-y-4">
-        <Section title="Personal Information" editTo="/apply/new">
-          <Row label="Full Name" value={pi?.full_name_en} />
-          <Row label="Bangla Name" value={pi?.full_name_bn} />
-          <Row label="Date of Birth" value={pi?.date_of_birth} />
-          <Row label="Gender" value={pi?.gender} />
-          <Row label="NID" value={pi?.nid_number} />
-          <Row label="Father" value={pi?.father_name} />
-          <Row label="Mother" value={pi?.mother_name} />
-        </Section>
+      <StepHeader step={5} total={5} title="Nominee" backTo="/apply/$appId/step-4" backParams={{ appId }} />
+      <div className="flex-1 px-5 py-5 space-y-3">
+        <p className="text-xs text-muted-foreground">
+          Your nominee will be contacted in case of emergency.
+        </p>
 
-        <Section title="Loan Details" editTo="/apply/$appId/step-2" editParams={{ appId }}>
-          <Row label="Loan Type" value={app.loan_type} />
-          <Row label="Amount" value={`৳${amount.toLocaleString("en-IN")}`} />
-          <Row label="Tenure" value={`${months} months`} />
-          <Row label="Monthly EMI" value={`৳${monthly.toLocaleString("en-IN")}`} />
-          <Row label="Collateral" value={app.has_collateral ? app.collateral_type : "No"} />
-        </Section>
+        <FormField label="Nominee Full Name" required error={errs.full_name}>
+          <input
+            className={inputCls}
+            value={form.full_name}
+            onChange={(e) => set("full_name", e.target.value)}
+            placeholder="As per NID"
+          />
+        </FormField>
 
-        <Section title="Employment & Income" editTo="/apply/$appId/step-3" editParams={{ appId }}>
-          <Row label="Occupation" value={emp?.occupation_type} />
-          <Row label="Employer" value={emp?.employer_name} />
-          <Row label="Monthly Income" value={`৳${Number(emp?.monthly_income || 0).toLocaleString("en-IN")}`} />
-          <Row label="Expenses" value={`৳${Number(emp?.monthly_expenses || 0).toLocaleString("en-IN")}`} />
-          {emp?.existing_loan_emi > 0 && <Row label="Existing EMI" value={`৳${Number(emp.existing_loan_emi).toLocaleString("en-IN")}`} />}
-        </Section>
+        <FormField label="Relationship with Applicant" required error={errs.relationship}>
+          <select
+            className={inputCls}
+            value={form.relationship}
+            onChange={(e) => set("relationship", e.target.value)}
+          >
+            <option value="">Select relationship</option>
+            {RELATIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </FormField>
 
-        <Section title={`Documents (${docs.length})`} editTo="/apply/$appId/step-4" editParams={{ appId }}>
-          {docs.length === 0 && <div className="text-xs text-muted-foreground py-2">No documents uploaded</div>}
-          {docs.map((d) => (
-            <div key={d.doc_type} className="flex items-center gap-2 py-1.5 text-sm">
-              <FileText className="h-4 w-4 text-primary" />
-              <span className="flex-1 truncate">{d.doc_type.replace(/_/g, " ")}</span>
-              <span className="text-xs text-muted-foreground truncate max-w-[120px]">{d.file_name}</span>
-            </div>
-          ))}
-        </Section>
+        <FormField label="Date of Birth" required error={errs.date_of_birth}>
+          <input
+            type="date"
+            className={inputCls}
+            value={form.date_of_birth}
+            onChange={(e) => set("date_of_birth", e.target.value)}
+          />
+        </FormField>
 
-        <label className="flex items-start gap-2 text-xs text-foreground/80 px-1">
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[var(--primary)]" />
-          <span>I declare the information above is true and accurate. I agree to Trust Fund i-Bank's Terms & Conditions and Privacy Policy.</span>
-        </label>
-        {err && <p className="text-sm text-destructive">{err}</p>}
+        <FormField label="NID Number" required error={errs.nid_number}>
+          <input
+            inputMode="numeric"
+            className={inputCls}
+            value={form.nid_number}
+            onChange={(e) => set("nid_number", e.target.value.replace(/\D/g, ""))}
+            placeholder="10 / 13 / 17 digits"
+          />
+        </FormField>
+
+        <FormField label="Phone Number" required error={errs.phone}>
+          <div className="flex">
+            <span className="h-12 px-3 grid place-items-center rounded-l-xl border border-r-0 border-input bg-muted text-sm font-semibold">
+              +880
+            </span>
+            <input
+              inputMode="numeric"
+              className={`${inputCls} rounded-l-none`}
+              value={form.phone}
+              onChange={(e) => set("phone", e.target.value.replace(/\D/g, "").slice(0, 10))}
+              placeholder="1XXXXXXXXX"
+            />
+          </div>
+        </FormField>
+
+        <FormField label="Address" required error={errs.address}>
+          <textarea
+            className={textareaCls}
+            value={form.address}
+            onChange={(e) => set("address", e.target.value)}
+            placeholder="Village/House, Road, Thana, District"
+          />
+        </FormField>
+
+        {errs.form && <p className="text-sm text-destructive">{errs.form}</p>}
       </div>
-      <StepFooter onBack={() => nav({ to: "/apply/$appId/step-4", params: { appId } })}
-        onNext={submit} submitting={busy} nextLabel="Submit Application" />
+
+      <div className="sticky bottom-0 bg-background/95 backdrop-blur border-t border-border px-5 py-3 flex gap-2">
+        <button
+          type="button"
+          onClick={() => nav({ to: "/apply/$appId/step-4", params: { appId } })}
+          className="h-12 px-5 rounded-2xl border border-input font-semibold text-sm"
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          onClick={submit}
+          disabled={busy}
+          className="flex-1 h-12 rounded-2xl bg-emerald-600 text-white font-semibold text-sm shadow-lg active:scale-[0.99] disabled:opacity-70 flex items-center justify-center gap-2"
+        >
+          <CheckCircle2 className="h-5 w-5" />
+          {busy ? "Submitting…" : "Submit Application"}
+        </button>
+      </div>
     </main>
   );
 }
