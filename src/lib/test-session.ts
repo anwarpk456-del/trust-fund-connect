@@ -22,7 +22,7 @@ export type TestApplication = {
   submitted_at: string | null;
   personal?: Record<string, unknown>;
   employment?: Record<string, unknown>;
-  documents?: Record<string, boolean>;
+  documents?: Record<string, string>;
   nominee?: Record<string, unknown>;
 };
 
@@ -50,6 +50,7 @@ export function getTestSessionUser(): TestSessionUser | null {
 export function clearTestSession() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(KEY);
+  window.localStorage.removeItem(APPS_KEY);
 }
 
 export function listTestApplications(): TestApplication[] {
