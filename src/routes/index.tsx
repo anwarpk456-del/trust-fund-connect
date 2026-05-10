@@ -1,67 +1,62 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Trust Fund i-Bank — Your Trusted Financial Partner" },
+      {
+        name: "description",
+        content:
+          "Trust Fund i-Bank mobile banking. Apply for loans, manage accounts, and bank securely from anywhere.",
+      },
+    ],
+  }),
   component: Index,
 });
 
 function Index() {
-  const [status, setStatus] = useState<"checking" | "ok" | "error">("checking");
-  const [detail, setDetail] = useState<string>("");
+  const navigate = useNavigate();
 
   useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(({ error }) => {
-        if (error) {
-          setStatus("error");
-          setDetail(error.message);
-        } else {
-          setStatus("ok");
-          setDetail("Supabase client initialized and reachable.");
-        }
-      })
-      .catch((e) => {
-        setStatus("error");
-        setDetail(e?.message ?? "Unknown error");
-      });
-  }, []);
-
-  const badge =
-    status === "ok"
-      ? "bg-green-500/15 text-green-700 border-green-500/30"
-      : status === "error"
-        ? "bg-red-500/15 text-red-700 border-red-500/30"
-        : "bg-muted text-muted-foreground border-border";
+    const t = setTimeout(() => {
+      navigate({ to: "/onboarding" });
+    }, 2000);
+    return () => clearTimeout(t);
+  }, [navigate]);
 
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center px-6">
-      <div className="max-w-xl w-full rounded-xl border border-border bg-card p-8 shadow-sm">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">
-          Trust Fund
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
-          Trust Fund i-Banking
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Backend connection check for your Supabase project.
-        </p>
-
-        <div className={`mt-6 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${badge}`}>
-          <span className="h-2 w-2 rounded-full bg-current" />
-          {status === "checking" && "Checking connection…"}
-          {status === "ok" && "Connected to Supabase"}
-          {status === "error" && "Connection failed"}
+    <main
+      className="min-h-screen w-full flex flex-col items-center justify-center px-6 text-primary-foreground"
+      style={{ background: "var(--brand-gradient)" }}
+    >
+      <div className="flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-700">
+        {/* Logo */}
+        <div className="relative">
+          <div className="absolute inset-0 rounded-full bg-white/20 blur-2xl" />
+          <div className="relative h-28 w-28 rounded-full bg-white flex items-center justify-center shadow-2xl ring-4 ring-white/30">
+            <span
+              className="text-4xl font-extrabold tracking-tight"
+              style={{ color: "#0A2463" }}
+            >
+              TF
+            </span>
+          </div>
         </div>
 
-        {detail && (
-          <p className="mt-4 text-sm text-muted-foreground break-words">{detail}</p>
-        )}
-
-        <div className="mt-6 text-xs text-muted-foreground">
-          Project: <code>vfdyatovpxgeovwnkfvb</code>
+        <div className="text-center">
+          <h1 className="text-3xl font-bold tracking-tight">Trust Fund i-Bank</h1>
+          <p className="mt-2 text-sm text-white/80">
+            Your Trusted Financial Partner
+          </p>
         </div>
+      </div>
+
+      {/* Loader */}
+      <div className="absolute bottom-16 flex flex-col items-center gap-3">
+        <div className="h-10 w-10 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+        <p className="text-xs text-white/70">Loading…</p>
       </div>
     </main>
   );
