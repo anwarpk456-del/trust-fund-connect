@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { StepHeader, FormField, StepFooter, inputCls, textareaCls } from "@/components/StepHeader";
+import { getTestApplication, getTestSessionUser, updateTestApplication } from "@/lib/test-session";
 import { CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/apply/$appId/step-5")({
@@ -45,6 +46,20 @@ function Step5() {
 
   useEffect(() => {
     (async () => {
+      const testApp = getTestApplication(appId);
+      if (testApp?.nominee) {
+        const nominee = testApp.nominee as Record<string, string>;
+        setForm({
+          full_name: nominee.full_name ?? "",
+          relationship: nominee.relationship ?? "",
+          date_of_birth: nominee.date_of_birth ?? "",
+          nid_number: nominee.nid_number ?? "",
+          phone: (nominee.phone ?? "").replace(/^\+880/, ""),
+          address: nominee.address ?? "",
+        });
+        return;
+      }
+
       const { data } = await supabase
         .from("nominees")
         .select("*")
@@ -85,6 +100,30 @@ function Step5() {
     setErrs({});
     try {
       const { data: s } = await supabase.auth.getSession();
+      const testUser = getTestSessionUser();
+      if (testUser) {
+        const phone = `+880${form.phone.replace(/\D/g, "")}`;
+        const appNo = getTestApplication(appId)?.application_number || genAppNumber();
+        updateTestApplication(appId, {
+          status: "submitted",
+          current_step: 5,
+          application_number: appNo,
+          submitted_at: new Date().toISOString(),
+          nominee: {
+            application_id: appId,
+            user_id: testUser.id,
+            full_name: form.full_name.trim(),
+            relationship: form.relationship,
+            date_of_birth: form.date_of_birth,
+            nid_number: form.nid_number.trim(),
+            phone,
+            address: form.address.trim(),
+          },
+        });
+        setDone({ no: appNo });
+        return;
+      }
+
       if (!s.session) { nav({ to: "/signin" }); return; }
       const userId = s.session.user.id;
 
