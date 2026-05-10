@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useLang } from "@/lib/i18n";
 import { LangToggle } from "@/components/LangToggle";
+import { getTestSessionUser, listTestApplications } from "@/lib/test-session";
 import {
   Bell, ArrowRight, FileText, Headphones, User as UserIcon,
   Briefcase, Home as HomeIcon, GraduationCap, Activity, LayoutGrid, Calculator,
@@ -40,6 +41,16 @@ function HomePage() {
   useEffect(() => {
     let mounted = true;
     (async () => {
+      const testUser = getTestSessionUser();
+      if (testUser) {
+        if (mounted) {
+          setName(testUser.name || testUser.email);
+          setApps(listTestApplications() as App[]);
+          setLoading(false);
+        }
+        return;
+      }
+
       const { data: s } = await supabase.auth.getSession();
       if (!s.session) { navigate({ to: "/signin" }); return; }
       const u = s.session.user;
