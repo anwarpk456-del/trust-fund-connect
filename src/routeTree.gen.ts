@@ -19,6 +19,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApplyNewRouteImport } from './routes/apply.new'
+import { Route as ApplyAppIdStep4RouteImport } from './routes/apply.$appId.step-4'
 import { Route as ApplyAppIdStep3RouteImport } from './routes/apply.$appId.step-3'
 import { Route as ApplyAppIdStep2RouteImport } from './routes/apply.$appId.step-2'
 
@@ -72,6 +73,11 @@ const ApplyNewRoute = ApplyNewRouteImport.update({
   path: '/apply/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplyAppIdStep4Route = ApplyAppIdStep4RouteImport.update({
+  id: '/apply/$appId/step-4',
+  path: '/apply/$appId/step-4',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApplyAppIdStep3Route = ApplyAppIdStep3RouteImport.update({
   id: '/apply/$appId/step-3',
   path: '/apply/$appId/step-3',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/apply/new': typeof ApplyNewRoute
   '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
   '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
+  '/apply/$appId/step-4': typeof ApplyAppIdStep4Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/apply/new': typeof ApplyNewRoute
   '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
   '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
+  '/apply/$appId/step-4': typeof ApplyAppIdStep4Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/apply/new': typeof ApplyNewRoute
   '/apply/$appId/step-2': typeof ApplyAppIdStep2Route
   '/apply/$appId/step-3': typeof ApplyAppIdStep3Route
+  '/apply/$appId/step-4': typeof ApplyAppIdStep4Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/apply/new'
     | '/apply/$appId/step-2'
     | '/apply/$appId/step-3'
+    | '/apply/$appId/step-4'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/apply/new'
     | '/apply/$appId/step-2'
     | '/apply/$appId/step-3'
+    | '/apply/$appId/step-4'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/apply/new'
     | '/apply/$appId/step-2'
     | '/apply/$appId/step-3'
+    | '/apply/$appId/step-4'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   ApplyNewRoute: typeof ApplyNewRoute
   ApplyAppIdStep2Route: typeof ApplyAppIdStep2Route
   ApplyAppIdStep3Route: typeof ApplyAppIdStep3Route
+  ApplyAppIdStep4Route: typeof ApplyAppIdStep4Route
 }
 
 declare module '@tanstack/react-router' {
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplyNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apply/$appId/step-4': {
+      id: '/apply/$appId/step-4'
+      path: '/apply/$appId/step-4'
+      fullPath: '/apply/$appId/step-4'
+      preLoaderRoute: typeof ApplyAppIdStep4RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apply/$appId/step-3': {
       id: '/apply/$appId/step-3'
       path: '/apply/$appId/step-3'
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplyNewRoute: ApplyNewRoute,
   ApplyAppIdStep2Route: ApplyAppIdStep2Route,
   ApplyAppIdStep3Route: ApplyAppIdStep3Route,
+  ApplyAppIdStep4Route: ApplyAppIdStep4Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
