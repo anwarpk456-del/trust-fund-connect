@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { StepHeader, FormField, StepFooter, inputCls, textareaCls } from "@/components/StepHeader";
+import { getTestSessionUser, updateTestApplication } from "@/lib/test-session";
 import { User, Briefcase, Home, Car, GraduationCap } from "lucide-react";
 
 export const Route = createFileRoute("/apply/$appId/step-2")({
@@ -48,6 +49,18 @@ function Step2() {
     setErrs(e);
     if (Object.keys(e).length) return;
     setBusy(true);
+    if (getTestSessionUser()) {
+      updateTestApplication(appId, {
+        loan_type: loanType,
+        loan_amount: amtNum,
+        loan_purpose: purpose,
+        repayment_months: months,
+        current_step: 3,
+      });
+      nav({ to: "/apply/$appId/step-3", params: { appId } });
+      return;
+    }
+
     const { error } = await supabase.from("loan_applications").update({
       loan_type: loanType, loan_amount: amtNum, loan_purpose: purpose,
       repayment_months: months, has_collateral: hasCol,
