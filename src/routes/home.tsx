@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { LangToggle } from "@/components/LangToggle";
 import {
   Bell, ArrowRight, FileText, Headphones, User as UserIcon,
-  Briefcase, Home as HomeIcon, GraduationCap, Activity, LayoutGrid,
+  Briefcase, Home as HomeIcon, GraduationCap, Activity, LayoutGrid, Calculator,
 } from "lucide-react";
 
 export const Route = createFileRoute("/home")({
@@ -116,6 +116,8 @@ function HomePage() {
         <div className="mt-3 grid grid-cols-2 gap-3">
           <SecondaryAction icon={<FileText className="h-4 w-4" />} label="My Applications" to="/applications" />
           <SecondaryAction icon={<Headphones className="h-4 w-4" />} label="Contact Support" to="/support" />
+          <SecondaryAction icon={<Calculator className="h-4 w-4" />} label="EMI Calculator" to="/calculator" />
+          <SecondaryAction icon={<Activity className="h-4 w-4" />} label="Track Status" to="/status" />
         </div>
       </section>
 
